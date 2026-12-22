@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ad Budget Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-soft: #1e293b;
+    --card: #1e293b;
+    --card-2: #273449;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #0ea5e9;
+    --success: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .header h1 {
+    margin: 0 0 8px;
+    font-size: clamp(22px, 3.2vw, 32px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  .card h2 {
+    margin: 0 0 18px;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    background: var(--accent);
+    color: #0f172a;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .field {
+    margin-bottom: 16px;
+  }
+  .field:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .input-group {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+  }
+  .input-group input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 56px 12px 14px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-family: inherit;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input-group input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+  }
+  .suffix {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+    pointer-events: none;
+  }
+  .range-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .result-card {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+    border: none;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 120px;
+    height: 120px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+  }
+  .result-card h2 { color: white; }
+  .result-card .badge { background: white; color: var(--accent-2); }
+  .output-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+  }
+  .output-row:last-child { border-bottom: none; }
+  .output-label {
+    font-size: 14px;
+    color: rgba(255,255,255,0.85);
+    font-weight: 500;
+  }
+  .output-value {
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .budget-highlight {
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 16px;
+    text-align: center;
+  }
+  .budget-highlight .label {
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+  .range-display {
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.3px;
+  }
+  .budget-sub {
+    margin-top: 12px;
+    font-size: 13px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pct-pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.22);
+    padding: 3px 12px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .formula-note {
+    background: var(--card-2);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+  .formula-note strong { color: var(--text); }
+  .formula-note code {
+    background: var(--bg);
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    font-family: 'Inter', monospace;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .reset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 14px;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+  .reset-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>Ad Budget Calculator</h1>
+    <p>Enter your project numbers to see how much you need to spend on ads to hit your monthly sales target.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span class="badge">1</span> Inputs</h2>
+
+      <div class="field">
+        <label>Monthly Sales Target</label>
+        <div class="hint">Total revenue you want to generate per month.</div>
+        <div class="input-group">
+          <input type="text" inputmode="numeric" id="target" value="500,000,000" data-money>
+          <span class="suffix">USD</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Average Unit Price</label>
+        <div class="hint">The selling price of one unit.</div>
+        <div class="input-group">
+          <input type="text" inputmode="numeric" id="unitPrice" value="15,000,000" data-money>
+          <span class="suffix">USD</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Closing Rate</label>
+        <div class="hint">Percentage of leads that convert to buyers. Varies with market, competition, and sales team performance.</div>
+        <div class="input-group">
+          <input type="text" inputmode="decimal" id="closingRate" value="2" data-decimal>
+          <span class="suffix">%</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Cost Per Lead (CPL)</label>
+        <div class="hint">Average cost of one lead from ad campaigns. Set a low&ndash;high range to see the budget envelope.</div>
+        <div class="range-row">
+          <div class="input-group">
+            <input type="text" inputmode="numeric" id="cplFrom" value="100" data-money>
+            <span class="suffix">Low</span>
+          </div>
+          <div class="input-group">
+            <input type="text" inputmode="numeric" id="cplTo" value="150" data-money>
+            <span class="suffix">High</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="reset-btn" onclick="resetDefaults()">&#8634; Reset to defaults</button>
+    </div>
+
+    <div class="card result-card">
+      <h2><span class="badge">2</span> Results</h2>
+
+      <div class="output-row">
+        <span class="output-label">Value per lead</span>
+        <span class="output-value" id="leadValue">&mdash;</span>
+      </div>
+
+      <div class="output-row">
+        <span class="output-label">Leads needed / month</span>
+        <span class="output-value" id="leadsNeeded">&mdash;</span>
+      </div>
+
+      <div class="output-row">
+        <span class="output-label">Units sold</span>
+        <span class="output-value" id="unitsSold">&mdash;</span>
+      </div>
+
+      <div class="budget-highlight">
+        <div class="label">&#128176; Required Ad Budget</div>
+        <div class="range-display" id="budgetRange">&mdash;</div>
+        <div class="budget-sub">
+          <span class="pct-pill" id="pctRange">&mdash;</span>
+          <span style="color:rgba(255,255,255,0.85);">of monthly target</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="formula-note">
+    <strong>Formulas (from your spreadsheet):</strong><br>
+    &bull; Value per lead = <code>Unit Price &times; Closing Rate</code><br>
+    &bull; Leads needed = <code>Monthly Target &divide; Value per lead</code><br>
+    &bull; Ad Budget = <code>Leads needed &times; Cost Per Lead (CPL)</code><br>
+    &bull; Budget % of target = <code>Ad Budget &divide; Monthly Target &times; 100</code>
+  </div>
+</div>
+
+<script>
+  const fmtInt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const fmt2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+  function parseNum(str) {
+    if (str === null || str === undefined) return 0;
+    const cleaned = String(str).replace(/,/g, '').trim();
+    const n = parseFloat(cleaned);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function formatMoney(n) {
+    if (!isFinite(n) || isNaN(n)) return '\u2014';
+    return '$' + fmtInt.format(Math.round(n));
+  }
+
+  function calc() {
+    const target = parseNum(document.getElementById('target').value);
+    const unitPrice = parseNum(document.getElementById('unitPrice').value);
+    const closingRate = parseNum(document.getElementById('closingRate').value) / 100;
+    const cplFrom = parseNum(document.getElementById('cplFrom').value);
+    const cplTo = parseNum(document.getElementById('cplTo').value);
+
+    const leadValue = unitPrice * closingRate;
+    const leadsNeeded = leadValue > 0 ? target / leadValue : 0;
+    const unitsSold = unitPrice > 0 ? target / unitPrice : 0;
+
+    const budgetFrom = leadsNeeded * cplFrom;
+    const budgetTo = leadsNeeded * cplTo;
+
+    const pctFrom = target > 0 ? (budgetFrom / target) * 100 : 0;
+    const pctTo = target > 0 ? (budgetTo / target) * 100 : 0;
+
+    document.getElementById('leadValue').textContent = formatMoney(leadValue);
+    document.getElementById('leadsNeeded').textContent = fmtInt.format(Math.ceil(leadsNeeded)) + ' leads';
+    document.getElementById('unitsSold').textContent = fmt2.format(unitsSold) + ' units';
+
+    const lo = Math.min(budgetFrom, budgetTo);
+    const hi = Math.max(budgetFrom, budgetTo);
+    document.getElementById('budgetRange').textContent =
+      formatMoney(lo) + '  \u2014  ' + formatMoney(hi);
+
+    const pLo = Math.min(pctFrom, pctTo);
+    const pHi = Math.max(pctFrom, pctTo);
+    document.getElementById('pctRange').textContent =
+      fmt2.format(pLo) + '% \u2013 ' + fmt2.format(pHi) + '%';
+  }
+
+  function handleMoneyInput(e) {
+    const el = e.target;
+    const raw = el.value;
+    const caret = el.selectionStart !== null ? el.selectionStart : raw.length;
+    const digitsBefore = raw.slice(0, caret).replace(/[^\d]/g, '').length;
+
+    const digits = raw.replace(/[^\d]/g, '');
+    const formatted = digits === '' ? '' : fmtInt.format(parseInt(digits, 10));
+    el.value = formatted;
+
+    let seen = 0, newPos = formatted.length;
+    for (let i = 0; i < formatted.length; i++) {
+      if (/\d/.test(formatted[i])) {
+        seen++;
+        if (seen === digitsBefore) { newPos = i + 1; break; }
+      }
+    }
+    if (digitsBefore === 0) newPos = 0;
+    try { el.setSelectionRange(newPos, newPos); } catch(_) {}
+
+    calc();
+  }
+
+  function handleDecimalInput(e) {
+    const el = e.target;
+    let v = el.value.replace(/[^\d.]/g, '');
+    const firstDot = v.indexOf('.');
+    if (firstDot !== -1) {
+      v = v.slice(0, firstDot + 1) + v.slice(firstDot + 1).replace(/\./g, '');
+    }
+    el.value = v;
+    calc();
+  }
+
+  function resetDefaults() {
+    document.getElementById('target').value = '500,000,000';
+    document.getElementById('unitPrice').value = '15,000,000';
+    document.getElementById('closingRate').value = '2';
+    document.getElementById('cplFrom').value = '100';
+    document.getElementById('cplTo').value = '150';
+    calc();
+  }
+
+  document.querySelectorAll('input[data-money]').forEach(el => {
+    el.addEventListener('input', handleMoneyInput);
+  });
+  document.querySelectorAll('input[data-decimal]').forEach(el => {
+    el.addEventListener('input', handleDecimalInput);
+  });
+
+  calc();
+</script>
+</body>
+</html>
